@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" x-data="{ darkMode: false }" :class="{ 'dark': darkMode }">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- تحديث الـ viewport ليدعم حواف الأيفون (Notch) ويمنع مشاكل التكبير التلقائي -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+    <title>أوج بلس | الحلول الرقمية والتفاعلية</title>
+
+    <!-- Google Fonts: Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' },
+                        brand: { dark: '#0f172a', light: '#f8fafc', accent: '#8b5cf6' }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0) translateZ(0)' },
+                            '50%': { transform: 'translateY(-15px) translateZ(0)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px) translateZ(0)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) translateZ(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+            /* دعم إضافي لبعض إصدارات سفاري القديمة */
+        }
+
+        /* تخصيص شريط التمرير الأساسي */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        /* إخفاء شريط التمرير الأفقي بالكامل في الجوالات (للأقسام الأفقية) */
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+            /* Chrome, Safari and Opera */
+        }
+
+        /* دعم التمرير السلس في الآيفون */
+        .smooth-scroll-ios {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        [x-cloak] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-brand-light dark:bg-brand-dark text-slate-800 dark:text-slate-200 transition-colors duration-300 antialiased overflow-x-hidden"
+    x-data="{ scrolled: false, mobileMenuOpen: false }" @scroll.window="scrolled = (window.pageYOffset > 20)">
+
+    <!-- Navbar -->
+    <nav :class="{'py-3 glass shadow-sm': scrolled, 'py-5 bg-transparent': !scrolled}"
+        class="fixed w-full top-0 z-50 transition-all duration-300 transform-gpu">
+        <div class="container mx-auto px-4 md:px-12 flex justify-between items-center relative">
+
+            <!-- Logo -->
+            <a href="#" class="flex items-center gap-2 group z-50">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-brand-accent flex items-center justify-center text-white font-bold text-xl shadow-lg transform group-hover:rotate-12 transition-transform">
+                    أ
+                </div>
+                <span class="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+                    أوج <span class="text-gradient">بلس</span>
+                </span>
+            </a>
+
+            <!-- Desktop Links -->
+            <div class="hidden lg:flex items-center gap-8 font-medium">
+                <a href="#services" class="hover:text-primary-500 transition-colors">خدماتنا</a>
+                <a href="#our-works" class="hover:text-primary-500 transition-colors">أعمالنا</a>
+                <a href="#advisor" class="hover:text-primary-500 transition-colors">المستشار الذكي</a>
+                <a href="#testimonials" class="hover:text-primary-500 transition-colors">آراء العملاء</a>
+                <a href="#faq" class="hover:text-primary-500 transition-colors">الأسئلة الشائعة</a>
+            </div>
+
+            <!-- Actions & Mobile Menu Toggle -->
+            <div class="flex items-center gap-3 z-50">
+                <button @click="darkMode = !darkMode"
+                    class="p-2 w-10 h-10 flex justify-center items-center rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                    aria-label="Toggle Dark Mode">
+                    <i class="fa-solid fa-moon text-lg" x-show="!darkMode"></i>
+                    <i class="fa-solid fa-sun text-lg text-yellow-400" x-show="darkMode" x-cloak></i>
+                </button>
+
+                <a href="#advisor"
+                    class="hidden md:inline-flex px-6 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold hover:scale-105 transition-transform shadow-xl">
+                    ابدأ مشروعك
+                </a>
+
+                <button @click="mobileMenuOpen = !mobileMenuOpen"
+                    class="lg:hidden p-2 text-2xl text-slate-800 dark:text-white focus:outline-none">
+                    <i class="fa-solid" :class="mobileMenuOpen ? 'fa-xmark' : 'fa-bars'"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Menu Dropdown -->
+            <div x-show="mobileMenuOpen" x-transition x-cloak
+                class="absolute top-full right-0 w-full bg-white dark:bg-slate-900 shadow-2xl border-t border-slate-100 dark:border-slate-800 flex flex-col p-6 gap-4 lg:hidden rounded-b-3xl transform-gpu">
+                <a @click="mobileMenuOpen = false" href="#services"
+                    class="text-lg font-bold hover:text-primary-500 py-2 border-b border-slate-100 dark:border-slate-800">خدماتنا</a>
+                <a @click="mobileMenuOpen = false" href="#our-works"
+                    class="text-lg font-bold hover:text-primary-500 py-2 border-b border-slate-100 dark:border-slate-800">أعمالنا</a>
+                <a @click="mobileMenuOpen = false" href="#advisor"
+                    class="text-lg font-bold hover:text-primary-500 py-2 border-b border-slate-100 dark:border-slate-800">المستشار
+                    الذكي</a>
+                <a @click="mobileMenuOpen = false" href="#testimonials"
+                    class="text-lg font-bold hover:text-primary-500 py-2 border-b border-slate-100 dark:border-slate-800">آراء
+                    العملاء</a>
+                <a @click="mobileMenuOpen = false" href="#faq"
+                    class="text-lg font-bold hover:text-primary-500 py-2 border-b border-slate-100 dark:border-slate-800">الأسئلة
+                    الشائعة</a>
+                <a @click="mobileMenuOpen = false" href="#advisor"
+                    class="mt-4 text-center px-6 py-3 rounded-xl bg-gradient-to-r from-primary-600 to-brand-accent text-white font-bold w-full">
+                    ابدأ مشروعك الآن
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section (تم تحديث min-h-screen إلى min-h-[100dvh] لدعم الآيفون) -->
+    <section class="relative min-h-[100dvh] flex items-center pt-28 pb-12 overflow-hidden">
+        <div
+            class="absolute top-0 right-0 w-full max-w-[800px] h-[800px] bg-primary-500/10 dark:bg-primary-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none">
+        </div>
+
+        <div class="container mx-auto px-4 md:px-12 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+
+                <!-- Content -->
+                <div class="space-y-6 md:space-y-8 animate-fade-in-up text-center lg:text-right">
+                    <div
+                        class="inline-block px-4 py-1.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 font-semibold text-xs md:text-sm mb-2 border border-primary-200 dark:border-primary-800">
+                        🚀 ارتقِ بتواجدك الرقمي
+                    </div>
+                    <h1
+                        class="text-4xl md:text-6xl lg:text-7xl font-black leading-tight text-slate-900 dark:text-white">
+                        نصمم لك <br>
+                        <span class="text-gradient">تجارب رقمية</span> <br>
+                        تأسر عملائك
+                    </h1>
+                    <p
+                        class="text-base md:text-xl text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg mx-auto lg:mx-0">
+                        من صفحات الهبوط التفاعلية والمتاجر الإلكترونية المتكاملة، إلى العوالم ثلاثية الأبعاد. نحن في أوج
+                        بلس نحول أفكارك إلى منصات تضاعف مبيعاتك.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 pt-4">
+                        <a href="#advisor"
+                            class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-primary-600 to-brand-accent text-white font-bold text-lg hover:shadow-lg hover:shadow-primary-500/30 hover:-translate-y-1 transition-all duration-300 flex items-center justify-center gap-3">
+                            <span>جرب المستشار الذكي</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </a>
+                        <a href="#services"
+                            class="w-full sm:w-auto px-8 py-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 font-bold text-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-all duration-300 flex items-center justify-center gap-3">
+                            <span>استكشف خدماتنا</span>
+                        </a>
+                    </div>
+
+                    <!-- Trust Indicators -->
+                    <div
+                        class="pt-6 flex flex-wrap justify-center lg:justify-start items-center gap-4 text-xs md:text-sm text-slate-500 dark:text-slate-400 font-medium">
+                        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+                            <i class="fa-solid fa-check-circle text-green-500"></i> تسليم سريع
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+                            <i class="fa-solid fa-check-circle text-green-500"></i> دعم فني
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+                            <i class="fa-solid fa-check-circle text-green-500"></i> 3D مخصص
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Mockup (تم إضافة isolate و transform-gpu لإصلاح حواف سفاري) -->
+                <div class="relative flex justify-center items-center mt-10 lg:mt-0">
+                    <div class="relative w-full max-w-[320px] md:max-w-md animate-float">
+                        <div
+                            class="rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white dark:border-slate-800 relative z-10 bg-slate-900 aspect-[4/5] transform-gpu isolate">
+                            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop"
+                                alt="3D Abstract Web Design" class="w-full h-full object-cover opacity-90">
+
+                            <div
+                                class="hidden sm:flex absolute top-10 -right-6 glass-card p-3 rounded-xl shadow-xl items-center gap-3 animate-[float_4s_ease-in-out_infinite_reverse]">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-sm">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-300">معدل التحويل</p>
+                                    <p class="font-bold text-white text-sm">+85%</p>
+                                </div>
+                            </div>
+
+                            <div
+                                class="hidden sm:flex absolute bottom-12 -left-6 glass-card p-3 rounded-xl shadow-xl items-center gap-3 animate-float">
+                                <div
+                                    class="w-8 h-8 rounded-full bg-primary-500 flex items-center justify-center text-white text-sm">
+                                    <i class="fa-brands fa-shopify"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-300">متجر متكامل</p>
+                                    <p class="font-bold text-white text-sm">إطلاق سريع</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Showcase -->
+    <section id="services" class="py-20 bg-white dark:bg-slate-900/50" x-data="{ activeTab: '3d' }">
+        <div class="container mx-auto px-4 md:px-12">
+            <div class="text-center max-w-3xl mx-auto mb-10 md:mb-16">
+                <h2 class="text-3xl md:text-4xl font-black mb-4">خدمات <span class="text-gradient">استثنائية</span>
+                    لتميزك</h2>
+                <p class="text-slate-600 dark:text-slate-400 text-base md:text-lg">اختر الحل الرقمي الذي يتناسب مع
+                    رؤيتك. انقر على الصور لاستعراض النماذج الحية المباشرة.</p>
+            </div>
+
+            <!-- Tabs Navigation (تم إضافة smooth-scroll-ios و hide-scrollbar المعدلة) -->
+            <div
+                class="flex overflow-x-auto pb-4 mb-8 -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap md:justify-center gap-2 md:gap-4 hide-scrollbar smooth-scroll-ios snap-x snap-mandatory">
+                <button @click="activeTab = '3d'"
+                    :class="activeTab === '3d' ? 'bg-primary-600 text-white shadow-lg' : 'bg-slate-100 dark:bg-slate-800'"
+                    class="whitespace-nowrap snap-center shrink-0 px-5 md:px-6 py-2.5 md:py-3 rounded-full font-bold transition-all text-sm md:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-cube"></i> صفحات 3D
+                </button>
+                <button @click="activeTab = 'ecommerce'"
+                    :class="activeTab === 'ecommerce' ? 'bg-brand-accent text-white shadow-lg' : 'bg-slate-100 dark:bg-slate-800'"
+                    class="whitespace-nowrap snap-center shrink-0 px-5 md:px-6 py-2.5 md:py-3 rounded-full font-bold transition-all text-sm md:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-store"></i> متاجر إلكترونية
+                </button>
+                <button @click="activeTab = 'business'"
+                    :class="activeTab === 'business' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-lg' : 'bg-slate-100 dark:bg-slate-800'"
+                    class="whitespace-nowrap snap-center shrink-0 px-5 md:px-6 py-2.5 md:py-3 rounded-full font-bold transition-all text-sm md:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-building-user"></i> للشركات والمقاولات
+                </button>
+                <button @click="activeTab = 'portfolio'"
+                    :class="activeTab === 'portfolio' ? 'bg-pink-500 text-white shadow-lg' : 'bg-slate-100 dark:bg-slate-800'"
+                    class="whitespace-nowrap snap-center shrink-0 px-5 md:px-6 py-2.5 md:py-3 rounded-full font-bold transition-all text-sm md:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-address-card"></i> بورتفوليو
+                </button>
+            </div>
+
+            <!-- Tabs Content -->
+            <div class="relative">
+
+                <!-- 3D Content -->
+                <div x-show="activeTab === '3d'" x-transition:enter="transition ease-out duration-500"
+                    x-transition:enter-start="opacity-0 translate-y-4"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    class="flex flex-col-reverse md:grid md:grid-cols-2 gap-8 md:gap-12 items-center" x-cloak>
+                    <div class="w-full text-center md:text-right">
+                        <div
+                            class="w-14 h-14 md:w-16 md:h-16 mx-auto md:mx-0 bg-primary-100 dark:bg-primary-900/50 rounded-2xl flex items-center justify-center text-2xl md:text-3xl text-primary-600 mb-6">
+                            <i class="fa-solid fa-cubes"></i>
+                        </div>
+                        <h3 class="text-2xl md:text-3xl font-black mb-4">تجارب ويب <span class="text-gradient">ثلاثية
+                                الأبعاد</span></h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6 text-base md:text-lg leading-relaxed">
+                            اجعل موقعك لا يُنسى. نقوم ببرمجة وتصميم بيئات ثلاثية الأبعاد يمكن للزائر التفاعل معها
+                            وتدويرها مباشرة عبر المتصفح.
+                        </p>
+                        <ul class="space-y-3 mb-8 text-sm md:text-base text-right inline-block md:block">
+                            <li class="flex items-center gap-3"><i
+                                    class="fa-solid fa-circle-check text-primary-500"></i> تصميم مجسمات مخصصة</li>
+                            <li class="flex items-center gap-3"><i
+                                    class="fa-solid fa-circle-check text-primary-500"></i> تفاعل مباشر وسلس</li>
+                            <li class="flex items-center gap-3"><i
+                                    class="fa-solid fa-circle-check text-primary-500"></i> أداء متوافق مع الجوال</li>
+                        </ul>
+                    </div>
+                    <!-- (تم إضافة isolate و transform-gpu) -->
+                    <a href="https://salla.sa/awj-plus-store/%D8%A8%D9%8A%D8%A6%D8%A9-%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-%D8%AB%D9%84%D8%A7%D8%AB%D9%8A%D8%A9-%D8%A7%D9%84%D8%A3%D8%A8%D8%B9%D8%A7%D8%AF-%D8%A7%D8%AD%D8%AA%D8%B1%D8%A7%D9%81%D9%8A%D8%A9-%D8%AC%D8%A7%D9%87%D8%B2-%D9%84%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D9%88%D8%A7%D9%84%D8%A3%D9%86%D9%8A%D9%85%D9%8A%D8%B4%D9%86/p602151346"
+                        target="_blank"
+                        class="block w-full h-64 md:h-full min-h-[250px] rounded-[2rem] overflow-hidden shadow-2xl relative group cursor-pointer border-2 border-transparent hover:border-primary-500 transition-colors transform-gpu isolate">
+                        <div
+                            class="absolute top-4 left-4 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur px-4 py-2 rounded-full text-primary-600 dark:text-primary-400 font-bold text-sm flex items-center gap-2 shadow-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> تصفح المتجر
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2000&auto=format&fit=crop"
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
+                            <div class="text-right">
+                                <p class="text-white font-bold text-lg md:text-xl mb-1">متجر أوج بلس 3D</p>
+                                <p class="text-slate-300 text-sm">انقر لتجربة التصاميم الحية</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Ecommerce Content -->
+                <div x-show="activeTab === 'ecommerce'" x-transition:enter="transition ease-out duration-500"
+                    x-transition:enter-start="opacity-0 translate-y-4"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    class="flex flex-col-reverse md:grid md:grid-cols-2 gap-8 md:gap-12 items-center" x-cloak>
+                    <div class="w-full text-center md:text-right">
+                        <div
+                            class="w-14 h-14 md:w-16 md:h-16 mx-auto md:mx-0 bg-purple-100 dark:bg-purple-900/50 rounded-2xl flex items-center justify-center text-2xl md:text-3xl text-brand-accent mb-6">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                        <h3 class="text-2xl md:text-3xl font-black mb-4">آلات بيع <span
+                                class="text-gradient">مؤتمتة</span></h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6 text-base md:text-lg leading-relaxed">
+                            نبني نظاماً لزيادة المبيعات من تصميم الواجهات، كتابة وصف المنتجات، إلى ربط بوابات الدفع في
+                            منصات سلة وشوبيفاي.
+                        </p>
+                        <ul class="space-y-3 mb-8 text-sm md:text-base text-right inline-block md:block">
+                            <li class="flex items-center gap-3"><i
+                                    class="fa-solid fa-circle-check text-brand-accent"></i> إعداد شامل على (Salla /
+                                Shopify)</li>
+                            <li class="flex items-center gap-3"><i
+                                    class="fa-solid fa-circle-check text-brand-accent"></i> تصميم لافتات إعلانية
+                                احترافية</li>
+                            <li class="flex items-center gap-3"><i
+                                    class="fa-solid fa-circle-check text-brand-accent"></i> صفحات إطلاق عالية التحويل
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- (تم إضافة isolate و transform-gpu) -->
+                    <a href="https://salla.sa/awj-plus-store" target="_blank"
+                        class="block w-full h-64 md:h-full min-h-[250px] rounded-[2rem] overflow-hidden shadow-2xl relative group cursor-pointer border-2 border-transparent hover:border-brand-accent transition-colors transform-gpu isolate">
+                        <div
+                            class="absolute top-4 left-4 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur px-4 py-2 rounded-full text-brand-accent font-bold text-sm flex items-center gap-2 shadow-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> استعراض المتجر
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=2000&auto=format&fit=crop"
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
+                            <div class="text-right">
+                                <p class="text-white font-bold text-lg md:text-xl mb-1">المتاجر الإلكترونية</p>
+                                <p class="text-slate-300 text-sm">جاهزة لاستقبال الطلبات فوراً</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Business & Contractors Content -->
+                <div x-show="activeTab === 'business'" x-transition:enter="transition ease-out duration-500"
+                    x-transition:enter-start="opacity-0 translate-y-4"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    class="flex flex-col-reverse md:grid md:grid-cols-2 gap-8 md:gap-12 items-center" x-cloak>
+                    <div class="w-full text-center md:text-right">
+                        <div
+                            class="w-14 h-14 md:w-16 md:h-16 mx-auto md:mx-0 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-2xl md:text-3xl text-slate-800 dark:text-white mb-6">
+                            <i class="fa-solid fa-helmet-safety"></i>
+                        </div>
+                        <h3 class="text-2xl md:text-3xl font-black mb-4">الواجهة الرقمية <span
+                                class="text-gradient">للشركات والمقاولات</span></h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6 text-base md:text-lg leading-relaxed">
+                            نصمم مواقع تعريفية تبرز هوية شركة المقاولات الخاصة بك، أو مطعمك، وتحتوي على أدوات تفاعلية
+                            تزيد من ثقة العملاء وتستعرض مشاريعك السابقة باحترافية.
+                        </p>
+                        <ul class="space-y-3 mb-6 text-sm md:text-base text-right inline-block md:block">
+                            <li class="flex items-center gap-3"><i
+                                    class="fa-solid fa-circle-check text-slate-800 dark:text-white"></i> معارض صور
+                                وفيديو لمشاريع المقاولات</li>
+                            <li class="flex items-center gap-3"><i
+                                    class="fa-solid fa-circle-check text-slate-800 dark:text-white"></i> أنظمة طلب عروض
+                                الأسعار (Quotations)</li>
+                            <li class="flex items-center gap-3"><i
+                                    class="fa-solid fa-circle-check text-slate-800 dark:text-white"></i> ربط مباشر
+                                بخرائط جوجل والواتساب</li>
+                        </ul>
+
+                        <div class="pt-2 flex justify-center md:justify-start">
+                            <a href="https://magaol.vercel.app/" target="_blank" class="px-6 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-bold
+                            text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-desktop text-primary-500"></i> نموذج تقني آخر
+                            </a>
+                        </div>
+                    </div>
+                    <!-- (تم إضافة isolate و transform-gpu) -->
+                    <a href="https://magaol.vercel.app/" target="_blank"
+                        class="block w-full h-64 md:h-full min-h-[250px] rounded-[2rem] overflow-hidden shadow-2xl relative group cursor-pointer border-2 border-transparent hover:border-slate-800 dark:hover:border-white transition-colors transform-gpu isolate">
+                        <div
+                            class="absolute top-4 left-4 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur px-4 py-2 rounded-full text-slate-900 dark:text-white font-bold text-sm flex items-center gap-2 shadow-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> عرض موقع المقاولات
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1541888086425-d81bb19240f5?q=80&w=2000&auto=format&fit=crop"
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                            alt="Construction and Contracting Website">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex items-end p-6">
+                            <div class="text-right">
+                                <p class="text-white font-bold text-lg md:text-xl mb-1">نموذج شركات المقاولات</p>
+                                <p class="text-slate-300 text-sm">انقر لاستعراض الموقع التعريفي المباشر</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Portfolio Content -->
+                <div x-show="activeTab === 'portfolio'" x-transition:enter="transition ease-out duration-500"
+                    x-transition:enter-start="opacity-0 translate-y-4"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    class="flex flex-col-reverse md:grid md:grid-cols-2 gap-8 md:gap-12 items-center" x-cloak>
+                    <div class="w-full text-center md:text-right">
+                        <div
+                            class="w-14 h-14 md:w-16 md:h-16 mx-auto md:mx-0 bg-pink-100 dark:bg-pink-900/50 rounded-2xl flex items-center justify-center text-2xl md:text-3xl text-pink-500 mb-6">
+                            <i class="fa-solid fa-id-badge"></i>
+                        </div>
+                        <h3 class="text-2xl md:text-3xl font-black mb-4">منصة لإغلاق <span
+                                class="text-gradient">الصفقات</span></h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6 text-base md:text-lg leading-relaxed">
+                            توقف عن إرسال ملفات PDF مملة. احصل على بورتفوليو أو صفحة (Link-in-Bio) تفاعلية مصممة لتعكس
+                            احترافيتك.
+                        </p>
+                        <ul class="space-y-3 mb-8 text-sm md:text-base text-right inline-block md:block">
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-pink-500"></i>
+                                معارض أعمال سريعة التصفح</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-pink-500"></i>
+                                تصميم هوية بصرية مصغرة</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-pink-500"></i>
+                                تجميع الروابط (Link-in-bio)</li>
+                        </ul>
+                    </div>
+                    <!-- (تم إضافة isolate و transform-gpu) -->
+                    <a href="https://awj-pi.vercel.app/" target="_blank"
+                        class="block w-full h-64 md:h-full min-h-[250px] rounded-[2rem] overflow-hidden shadow-2xl relative group cursor-pointer border-2 border-transparent hover:border-pink-500 transition-colors transform-gpu isolate">
+                        <div
+                            class="absolute top-4 left-4 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur px-4 py-2 rounded-full text-pink-600 font-bold text-sm flex items-center gap-2 shadow-lg opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> عرض البورتفوليو
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1507238692062-7945d8b7b252?q=80&w=2000&auto=format&fit=crop"
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-6">
+                            <div class="text-right">
+                                <p class="text-white font-bold text-lg md:text-xl mb-1">البراند الشخصي</p>
+                                <p class="text-slate-300 text-sm">للمستقلين وصناع المحتوى</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Works / Portfolio Section (القسم الجديد المضاف) -->
+    <section id="our-works" class="py-20 bg-slate-50 dark:bg-slate-900/50 relative">
+        <div class="container mx-auto px-4 md:px-12 relative z-10">
+
+            <!-- Section Header -->
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <div
+                    class="inline-flex items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full bg-brand-accent/10 text-brand-accent text-xl md:text-2xl mb-4 shadow-lg">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-black mb-6">أبرز <span class="text-gradient">أعمالنا</span></h2>
+                <p
+                    class="text-slate-600 dark:text-slate-400 text-base md:text-lg leading-relaxed bg-white/60 dark:bg-slate-800/40 p-6 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                    بكل فخر واعتزاز، يسعدنا أن نستعرض معكم بعضاً من أبرز أعمالنا في 'أوج بلس'. كل مشروع هو قصة نجاح نسعى
+                    من خلالها لتقديم أفضل الحلول الرقمية التي تعكس هوية عملائنا وتساعدهم على التميز. <br>
+                    <strong>إليك قائمة بأبرز أعمالنا:</strong>
+                </p>
+            </div>
+
+            <!-- Works Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
+
+                <!-- Category 1: Stores and Services -->
+                <div
+                    class="glass-card p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 transform-gpu shadow-xl hover:shadow-primary-500/10 transition-shadow">
+                    <div class="flex items-center gap-4 mb-8 pb-4 border-b border-slate-100 dark:border-slate-700">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-bold text-slate-800 dark:text-white">أولاً: المتاجر والمواقع
+                            الخدمية</h3>
+                    </div>
+
+                    <div class="space-y-4">
+                        <a href="https://awj-plus-perfume.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-primary-500 dark:hover:border-primary-500 hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-spray-can-sparkles"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">أوج
+                                    بلس للعطور</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-primary-500 transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+
+                        <a href="https://naders-tea.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-primary-500 dark:hover:border-primary-500 hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-mug-hot"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">متجر
+                                    نادرز (شاي ونكهات)</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-primary-500 transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+
+                        <a href="https://awj-plus-flowers-gifts.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-primary-500 dark:hover:border-primary-500 hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-seedling"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">متجر
+                                    أوج بلس (للزهور والهدايا)</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-primary-500 transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+
+                        <a href="https://magaol.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-primary-500 dark:hover:border-primary-500 hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-helmet-safety"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">موقع
+                                    المقاول المستقل</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-primary-500 transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+
+                        <a href="https://awj-pi.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-primary-500 dark:hover:border-primary-500 hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">صفحة
+                                    الخدمات والملفات (أوج بلس)</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-primary-500 transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Category 2: Interactive Resumes (Portfolios) -->
+                <div
+                    class="glass-card p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 transform-gpu shadow-xl hover:shadow-brand-accent/10 transition-shadow">
+                    <div class="flex items-center gap-4 mb-8 pb-4 border-b border-slate-100 dark:border-slate-700">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-brand-accent flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-id-badge"></i>
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-bold text-slate-800 dark:text-white">ثانياً: السير الذاتية
+                            التفاعلية</h3>
+                    </div>
+
+                    <div class="space-y-4">
+                        <a href="https://sadeq-al-ari.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-brand-accent dark:hover:border-brand-accent hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/50 text-brand-accent flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-code"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-brand-accent transition-colors">الخبير
+                                    التقني (صادق العري)</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-brand-accent transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+
+                        <a href="https://mahmood-rouge.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-brand-accent dark:hover:border-brand-accent hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/50 text-brand-accent flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-briefcase"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-brand-accent transition-colors">مدير
+                                    أعمال (محمود العري)</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-brand-accent transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+
+                        <a href="https://aseel-green-beta.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-brand-accent dark:hover:border-brand-accent hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/50 text-brand-accent flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-compass-drafting"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-brand-accent transition-colors">المهندس
+                                    (أصيل الرجوي)</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-brand-accent transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+
+                        <a href="https://wahid-tau.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-brand-accent dark:hover:border-brand-accent hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/50 text-brand-accent flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-brand-accent transition-colors">نيوتن
+                                    العرب (وحيد قايد)</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-brand-accent transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+
+                        <a href="https://awj-pi.vercel.app/" target="_blank"
+                            class="flex items-center justify-between p-4 rounded-xl border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-800/50 hover:border-brand-accent dark:hover:border-brand-accent hover:shadow-md transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/50 text-brand-accent flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-calculator"></i>
+                                </div>
+                                <span
+                                    class="font-bold text-sm md:text-base text-slate-800 dark:text-slate-200 group-hover:text-brand-accent transition-colors">المحاسب
+                                    (يوسف الشرماني)</span>
+                            </div>
+                            <i
+                                class="fa-solid fa-arrow-up-right-from-square text-sm text-slate-400 group-hover:text-brand-accent transform group-hover:-translate-x-1 transition-all"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Call to Action Footer -->
+            <div
+                class="mt-12 text-center bg-gradient-to-r from-primary-600 to-brand-accent p-8 md:p-10 rounded-3xl shadow-2xl relative overflow-hidden isolate">
+                <!-- خلفية مزخرفة للزر -->
+                <div class="absolute inset-0 bg-white/10 dark:bg-black/10 backdrop-blur-sm -z-10"></div>
+
+                <h3 class="text-xl md:text-2xl font-bold text-white mb-4">
+                    نحن هنا لنحول فكرتك إلى موقع أو متجر إلكتروني متكامل واحترافي يعكس قوة مشروعك.
+                </h3>
+                <p class="text-white/80 text-sm md:text-lg mb-8">
+                    هل تود مناقشة تفاصيل مشروعك الجديد ليكون ضمن قائمة أعمالنا المميزة؟
+                </p>
+                <a href="#advisor"
+                    class="inline-flex px-8 py-4 rounded-full bg-white text-slate-900 font-black text-lg hover:scale-105 hover:shadow-xl transition-all duration-300 items-center gap-3">
+                    ابدأ مشروعك الآن
+                    <i class="fa-solid fa-rocket text-primary-500"></i>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Interactive Recommendation Tool (Quiz) -->
+    <section id="advisor" class="py-20 relative overflow-hidden" x-data="quizLogic()">
+        <div
+            class="absolute inset-0 bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 -z-10">
+        </div>
+
+        <div class="container mx-auto px-4 md:px-12 max-w-4xl relative z-10">
+            <div class="text-center mb-10">
+                <div
+                    class="inline-flex items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400 text-xl md:text-2xl mb-4 shadow-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-black mb-3">المستشار <span class="text-gradient">الرقمي
+                        الذكي</span></h2>
+                <p class="text-slate-600 dark:text-slate-400 text-sm md:text-lg max-w-md mx-auto">أجب عن سؤالين فقط،
+                    وسنقترح عليك الباقة والمنصة الأنسب لمشروعك.</p>
+            </div>
+
+            <!-- (تم إضافة transform-gpu لعزل الطبقات على السفاري) -->
+            <div
+                class="glass-card rounded-[2rem] p-6 md:p-12 shadow-2xl border border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl transform-gpu isolate">
+
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full mb-8 overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-primary-500 to-brand-accent transition-all duration-500"
+                        :style="`width: ${progress}%`"></div>
+                </div>
+
+                <!-- Step 1 -->
+                <div x-show="step === 1" x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 translate-x-8"
+                    x-transition:enter-end="opacity-100 translate-x-0">
+                    <h3 class="text-xl md:text-2xl font-bold mb-6 text-center">ما هو الهدف الرئيسي لمشروعك؟</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button @click="selectGoal('freelancer')"
+                            class="p-5 md:p-6 rounded-2xl border-2 transition-all duration-300 text-center flex flex-col items-center justify-center gap-3 group focus:outline-none"
+                            :class="answers.goal === 'freelancer' ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-primary-400'">
+                            <i class="fa-solid fa-laptop-code text-3xl md:text-4xl text-slate-400 group-hover:text-primary-500 transition-colors"
+                                :class="{'text-primary-500': answers.goal === 'freelancer'}"></i>
+                            <span class="font-bold text-base md:text-lg">مستقل / مصمم</span>
+                            <span class="text-xs md:text-sm text-slate-500 hidden md:block">عرض أعمالي وسيرتي</span>
+                        </button>
+                        <button @click="selectGoal('business')"
+                            class="p-5 md:p-6 rounded-2xl border-2 transition-all duration-300 text-center flex flex-col items-center justify-center gap-3 group focus:outline-none"
+                            :class="answers.goal === 'business' ? 'border-brand-accent bg-purple-50 dark:bg-purple-900/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-brand-accent'">
+                            <i class="fa-solid fa-building-user text-3xl md:text-4xl text-slate-400 group-hover:text-brand-accent transition-colors"
+                                :class="{'text-brand-accent': answers.goal === 'business'}"></i>
+                            <span class="font-bold text-base md:text-lg">نشاط أو مقاولات</span>
+                            <span class="text-xs md:text-sm text-slate-500 hidden md:block">موقع تعريفي للشركة</span>
+                        </button>
+                        <button @click="selectGoal('ecommerce')"
+                            class="p-5 md:p-6 rounded-2xl border-2 transition-all duration-300 text-center flex flex-col items-center justify-center gap-3 group focus:outline-none"
+                            :class="answers.goal === 'ecommerce' ? 'border-green-500 bg-green-50 dark:bg-green-900/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-green-500'">
+                            <i class="fa-solid fa-cart-arrow-down text-3xl md:text-4xl text-slate-400 group-hover:text-green-500 transition-colors"
+                                :class="{'text-green-500': answers.goal === 'ecommerce'}"></i>
+                            <span class="font-bold text-base md:text-lg">بيع منتجات</span>
+                            <span class="text-xs md:text-sm text-slate-500 hidden md:block">متجر إلكتروني متكامل</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div x-show="step === 2" x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 translate-x-8"
+                    x-transition:enter-end="opacity-100 translate-x-0" x-cloak>
+                    <h3 class="text-xl md:text-2xl font-bold mb-6 text-center">ما هي طبيعة التنفيذ المفضلة؟</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                        <button @click="selectBudget('standard')"
+                            class="p-5 md:p-6 rounded-2xl border-2 transition-all duration-300 text-right flex items-center md:items-start gap-4 group focus:outline-none"
+                            :class="answers.budget === 'standard' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-500'">
+                            <div
+                                class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-100 dark:group-hover:bg-blue-800">
+                                <i
+                                    class="fa-solid fa-bolt text-lg md:text-xl text-slate-500 group-hover:text-blue-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-base md:text-lg mb-1">سريع وعملي</h4>
+                                <p class="text-xs md:text-sm text-slate-500">منصات جاهزة وقوالب سريعة بتكلفة مناسبة
+                                    للتأسيس.</p>
+                            </div>
+                        </button>
+                        <button @click="selectBudget('premium')"
+                            class="p-5 md:p-6 rounded-2xl border-2 transition-all duration-300 text-right flex items-center md:items-start gap-4 group focus:outline-none"
+                            :class="answers.budget === 'premium' ? 'border-yellow-500 bg-yellow-50 dark:bg-yellow-900/30' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-yellow-500'">
+                            <div
+                                class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center flex-shrink-0 group-hover:bg-yellow-100 dark:group-hover:bg-yellow-800">
+                                <i
+                                    class="fa-solid fa-crown text-lg md:text-xl text-slate-500 group-hover:text-yellow-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-base md:text-lg mb-1">مخصص ومتقدم (VIP)</h4>
+                                <p class="text-xs md:text-sm text-slate-500">تصميم 3D تفاعلي، هوية مخصصة، وتجربة مستخدم
+                                    مبهرة.</p>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="text-center mt-8">
+                        <button @click="step = 1; progress = 0"
+                            class="text-slate-500 hover:text-slate-800 dark:hover:text-white font-medium underline text-sm focus:outline-none">العودة
+                            للسؤال السابق</button>
+                    </div>
+                </div>
+
+                <!-- Result Step -->
+                <div x-show="step === 3" x-transition:enter="transition ease-out duration-500"
+                    x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+                    class="text-center" x-cloak>
+                    <div
+                        class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/50 text-green-500 text-3xl mb-4 shadow-xl">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h3 class="text-lg text-slate-500 dark:text-slate-400 mb-1">التصنيف الموصى به لك هو:</h3>
+                    <h2 class="text-2xl md:text-4xl font-black mb-6 text-gradient" x-text="result.title"></h2>
+
+                    <div
+                        class="bg-white dark:bg-slate-800 p-5 md:p-8 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-2xl mx-auto text-right mb-8 shadow-sm">
+                        <div
+                            class="flex flex-col md:flex-row md:items-center gap-4 mb-6 pb-6 border-b border-slate-200 dark:border-slate-700">
+                            <div>
+                                <p class="text-xs md:text-sm text-slate-500">المنصات المقترحة</p>
+                                <p class="font-bold text-base md:text-lg" x-text="result.platforms"></p>
+                            </div>
+                            <div class="md:mr-auto">
+                                <p class="text-xs md:text-sm text-slate-500">وقت التسليم المتوقع</p>
+                                <p class="font-bold text-base md:text-lg text-amber-500" x-text="result.time"></p>
+                            </div>
+                        </div>
+
+                        <h4 class="font-bold mb-3 text-sm md:text-base">ستحصل في هذه الباقة على:</h4>
+                        <ul class="space-y-2 mb-6">
+                            <template x-for="feature in result.features">
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-green-500 text-sm mt-1"></i>
+                                    <span class="text-slate-700 dark:text-slate-300 text-sm md:text-base"
+                                        x-text="feature"></span>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto mb-6">
+                        <a :href="`https://wa.me/966539167059?text=${encodeURIComponent('مرحباً أوج بلس، استخدمت المستشار الذكي وظهرت لي باقة: ' + result.title + '. أريد تفاصيل أكثر.')}`"
+                            target="_blank"
+                            class="flex items-center justify-center gap-3 p-4 rounded-2xl bg-[#25D366] text-white font-bold hover:scale-[1.02] active:scale-[0.98] transition-transform shadow-lg shadow-green-500/20 text-base md:text-lg w-full">
+                            <i class="fa-brands fa-whatsapp text-2xl"></i>
+                            <span>تواصل عبر الواتساب</span>
+                        </a>
+
+                        <a href="mailto:awj.plus.store.s@gmail.com"
+                            class="flex items-center justify-center gap-3 p-4 rounded-2xl bg-slate-800 dark:bg-white dark:text-slate-900 text-white font-bold hover:scale-[1.02] active:scale-[0.98] transition-transform shadow-lg text-base md:text-lg w-full">
+                            <i class="fa-solid fa-envelope text-xl"></i>
+                            <span>راسلنا عبر الإيميل</span>
+                        </a>
+                    </div>
+
+                    <button @click="resetQuiz()"
+                        class="text-slate-500 hover:text-slate-800 dark:hover:text-white font-medium underline text-sm md:text-base p-2 focus:outline-none">
+                        إعادة التقييم لاختيار آخر
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <script>
+            function quizLogic() {
+                return {
+                    step: 1,
+                    answers: { goal: null, budget: null },
+                    progress: 0,
+                    result: {},
+
+                    selectGoal(value) {
+                        this.answers.goal = value;
+                        setTimeout(() => { this.step = 2; this.progress = 50; }, 300);
+                    },
+
+                    selectBudget(value) {
+                        this.answers.budget = value;
+                        this.progress = 100;
+                        this.calculateResult();
+                        setTimeout(() => { this.step = 3; }, 400);
+                    },
+
+                    calculateResult() {
+                        const { goal, budget } = this.answers;
+                        if (goal === 'freelancer' && budget === 'standard') {
+                            this.result = { title: "باقة البورتفوليو السريع", platforms: "Carrd / Notion / سلة", time: "3 - 5 أيام", features: ["صفحة هبوط للجوال", "تجميع كل الروابط والأعمال", "لوحة تحكم سهلة للتعديل"] };
+                        } else if (goal === 'freelancer' && budget === 'premium') {
+                            this.result = { title: "البورتفوليو التفاعلي المتقدم", platforms: "Framer / Webflow", time: "10 - 15 يوماً", features: ["تصميم تجربة UX/UI مخصصة", "حركات تفاعلية مبهرة", "دمج مجسمات 3D بسيطة"] };
+                        } else if (goal === 'business' && budget === 'standard') {
+                            this.result = { title: "موقع الأعمال / المقاولات السريع", platforms: "Framer / WordPress", time: "7 - 10 أيام", features: ["صفحة هبوط شاملة للمعلومات", "ربط بخرائط جوجل وأزرار الاتصال", "تصميم متجاوب وسريع لعرض المشاريع"] };
+                        } else if (goal === 'business' && budget === 'premium') {
+                            this.result = { title: "الواجهة التفاعلية الاحترافية للشركات", platforms: "Spline 3D + Framer / Webflow", time: "15 - 25 يوماً", features: ["بيئة 3D تفاعلية أو عروض مشاريع متقدمة", "تجربة بصرية تتفوق على المنافسين", "أقسام مع نظام حجز أو طلب تسعيرة"] };
+                        } else if (goal === 'ecommerce' && budget === 'standard') {
+                            this.result = { title: "باقة إطلاق المتاجر الأساسية", platforms: "سلة (Salla)", time: "5 - 7 أيام", features: ["تأسيس وتخصيص الثيم", "ربط بوابات الدفع والشحن", "كتابة سياسات الاستخدام"] };
+                        } else if (goal === 'ecommerce' && budget === 'premium') {
+                            this.result = { title: "المتجر الاحترافي + صفحة Funnel", platforms: "Shopify / سلة (CSS مخصص)", time: "14 - 20 يوماً", features: ["تصميم UI مخصص للمتجر", "صفحة هبوط عالية التحويل للمنتج", "مجسمات 3D وبانرات تسويقية"] };
+                        }
+                    },
+
+                    resetQuiz() {
+                        this.step = 1;
+                        this.progress = 0;
+                        this.answers = { goal: null, budget: null };
+                    }
+                }
+            }
+        </script>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-20 bg-slate-50 dark:bg-slate-900">
+        <div class="container mx-auto px-4 md:px-12">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-black mb-4">عملاء <span class="text-gradient">صنعنا نجاحهم</span>
+                </h2>
+            </div>
+            <!-- Testimonial Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                <div
+                    class="glass-card p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 transform-gpu">
+                    <div class="flex text-yellow-400 text-sm mb-4"><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    <p class="text-slate-700 dark:text-slate-300 mb-6 italic text-sm md:text-base">"تم تصميم متجري
+                        الرقمي باحترافية عالية. التخصيص كان مذهل، والموقع التفاعلي لبيع تصاميمي الـ 3D رفع المبيعات في
+                        أول أسبوع!"</p>
+                    <div>
+                        <h4 class="font-bold">عبدالله المرزوقي</h4>
+                        <p class="text-xs text-slate-500">مصمم بيئات 3D</p>
+                    </div>
+                </div>
+                <div
+                    class="glass-card p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 shadow-xl md:scale-105 z-10 border-t-4 border-t-brand-accent relative transform-gpu">
+                    <div
+                        class="absolute -top-3 right-6 bg-brand-accent text-white text-[10px] px-3 py-1 rounded-full font-bold">
+                        الأعلى تقييماً</div>
+                    <div class="flex text-yellow-400 text-sm mb-4"><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    <p class="text-slate-700 dark:text-slate-300 mb-6 italic text-sm md:text-base">"صنعوا لنا صفحة
+                        تعريفية لشركة المقاولات، دمجوا مشاريعنا السابقة بأسلوب حديث وسلس. أصبحت واجهتنا الرقمية تعكس
+                        حجمنا الحقيقي بالسوق."</p>
+                    <div>
+                        <h4 class="font-bold">شركة العمار المتقدمة</h4>
+                        <p class="text-xs text-slate-500">مقاولات عامة</p>
+                    </div>
+                </div>
+                <div
+                    class="glass-card p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 transform-gpu">
+                    <div class="flex text-yellow-400 text-sm mb-4"><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+                            class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    <p class="text-slate-700 dark:text-slate-300 mb-6 italic text-sm md:text-base">"شغل مرتب واهتمام
+                        بالتفاصيل. طلبت بورتفوليو لعرض أعمالي في البرمجة والنتيجة كانت موقع سريع وتصميمه يجلب عملاء
+                        فعلاً."</p>
+                    <div>
+                        <h4 class="font-bold">سالم العتيبي</h4>
+                        <p class="text-xs text-slate-500">مطور تطبيقات</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 bg-white dark:bg-slate-900" x-data="{ activeAccordion: null }">
+        <div class="container mx-auto px-4 md:px-12 max-w-3xl">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-black mb-4">الأسئلة <span class="text-gradient">الشائعة</span></h2>
+            </div>
+            <div class="space-y-3 md:space-y-4">
+                <div
+                    class="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-800/50 transform-gpu">
+                    <button @click="activeAccordion = (activeAccordion === 1 ? null : 1)"
+                        class="w-full px-5 py-4 md:p-6 flex justify-between items-center text-right font-bold text-base md:text-lg focus:outline-none">
+                        <span>هل المواقع التفاعلية و 3D سريعة على الجوال؟</span>
+                        <i class="fa-solid fa-chevron-down transition-transform"
+                            :class="activeAccordion === 1 ? 'rotate-180 text-primary-500' : 'text-slate-400'"></i>
+                    </button>
+                    <div x-show="activeAccordion === 1" x-collapse x-cloak>
+                        <div
+                            class="px-5 pb-5 md:px-6 md:pb-6 text-sm md:text-base text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700 pt-4">
+                            بالتأكيد! نستخدم أحدث مكتبات التحسين مثل WebGL مما يضمن عملها بسلاسة حتى على أجهزة الجوال
+                            المتوسطة.
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-800/50 transform-gpu">
+                    <button @click="activeAccordion = (activeAccordion === 2 ? null : 2)"
+                        class="w-full px-5 py-4 md:p-6 flex justify-between items-center text-right font-bold text-base md:text-lg focus:outline-none">
+                        <span>أنا لا أملك خبرة تقنية، هل ستساعدونني في الإدارة؟</span>
+                        <i class="fa-solid fa-chevron-down transition-transform"
+                            :class="activeAccordion === 2 ? 'rotate-180 text-primary-500' : 'text-slate-400'"></i>
+                    </button>
+                    <div x-show="activeAccordion === 2" x-collapse x-cloak>
+                        <div
+                            class="px-5 pb-5 md:px-6 md:pb-6 text-sm md:text-base text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700 pt-4">
+                            نعم، منصاتنا مبنية لسهولة الاستخدام (No-code) ونقدم دعماً وتوجيهات لكيفية إدارة منتجاتك
+                            لاحقاً.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12 border-t-4 border-primary-500 relative overflow-hidden">
+        <div class="container mx-auto px-4 md:px-12 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
+                <div class="lg:col-span-2 text-center md:text-right">
+                    <a href="#" class="flex items-center justify-center md:justify-start gap-2 mb-4 group z-50">
+                        <div
+                            class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-brand-accent flex items-center justify-center text-white font-bold text-lg">
+                            أ</div>
+                        <span class="text-xl font-black text-white">أوج <span class="text-primary-400">بلس</span></span>
+                    </a>
+                    <p class="text-slate-400 text-sm md:text-base mb-6 max-w-sm mx-auto md:mx-0">
+                        نبتكر حلولاً رقمية تتجاوز المألوف. من 3D إلى إطلاق المتاجر والمنصات التفاعلية التي تضاعف
+                        مبيعاتك.
+                    </p>
+                    <div class="flex justify-center md:justify-start gap-3">
+                        <a href="https://wa.me/966539167059" target="_blank"
+                            class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-green-500 hover:text-white transition-colors"><i
+                                class="fa-brands fa-whatsapp"></i></a>
+                        <a href="mailto:awj.plus.store.s@gmail.com"
+                            class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary-500 hover:text-white transition-colors"><i
+                                class="fa-solid fa-envelope"></i></a>
+                    </div>
+                </div>
+
+                <div class="text-center md:text-right">
+                    <h4 class="text-white font-bold mb-4">تواصل معنا</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center justify-center md:justify-start gap-2 text-primary-400">
+                            <i class="fa-brands fa-whatsapp"></i> <span dir="ltr">+966 53 916 7059</span>
+                        </li>
+                        <li class="flex items-center justify-center md:justify-start gap-2 text-primary-400">
+                            <i class="fa-solid fa-envelope"></i> <span>awj.plus.store.s@gmail.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                class="border-t border-slate-800 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs md:text-sm text-center md:text-right">
+                <p>&copy; 2026 أوج بلس للحلول الرقمية. جميع الحقوق محفوظة.</p>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-white transition-colors">سياسة الخصوصية</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>
